@@ -20,4 +20,10 @@ public class StudentService {
     public void update(Student student) throws Exception{
         repo.update(student);
     }
+    public List<Student> findById(int id) throws Exception{
+        return repo.findById(id);
+    }
+    public void delete(int id) throws Exception{
+         repo.delete(id);
+    }
 }

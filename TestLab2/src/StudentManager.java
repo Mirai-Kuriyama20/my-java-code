@@ -1,7 +1,7 @@
 import Controller.StudentController;
 
 public class StudentManager {
-    static void main() throws Exception {
+    public static void main(String[] args) throws Exception {
         new StudentController().run();
     }
 }

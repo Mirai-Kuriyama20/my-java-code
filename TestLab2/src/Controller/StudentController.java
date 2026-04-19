@@ -6,6 +6,7 @@ import Service.StudentService;
 import java.util.Scanner;
 
 public class StudentController {
+    Method method = new Method();
     private StudentService service = new StudentService();
     private Scanner scanner = new Scanner(System.in);
     public void run() throws Exception{
@@ -20,34 +21,12 @@ public class StudentController {
         choice = scanner.nextInt();
         scanner.nextLine();
         switch (choice){
-            case 3 -> service.findAll().forEach(student -> System.out.println(student));
+            case 3 -> method.findAll();
             case 6 -> {return;}
-            case 1 ->{
-                System.out.println("please enter the id ");
-                int id = scanner.nextInt();
-                scanner.nextLine();
-                System.out.println("please enter the name");
-                String name = scanner.nextLine();
-                System.out.println("please enter the age");
-                int age = scanner.nextInt();
-                scanner.nextLine();
-                service.create(new Student(id,name,age));
-
-                System.out.println("done");
-            }
-            case 4->{
-                System.out.println("please enter the id");
-                int id = scanner.nextInt();
-                scanner.nextLine();
-                System.out.println("please enter the name");
-                String name = scanner.nextLine();
-                System.out.println("please enter the age");
-                int age = scanner.nextInt();
-                scanner.nextLine();
-                service.update(new Student(id,name,age));
-
-                System.out.println("done");
-            }
+            case 1 -> method.add();
+            case 4->method.update();
+            case 2-> method.viewStudentById();
+            case 5 -> method.delete();
         }
         }
     }

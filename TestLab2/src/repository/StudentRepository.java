@@ -18,130 +18,81 @@ public class StudentRepository {
     String update_Sql = "update students2 set name=?,age=? where id=? ";
     String delete_Sql = "delete from students2 where id=?";
 
-    //1.
+    // 1. Find All
     public List<Student> findAll() {
         List<Student> students = new ArrayList<>();
-        Connection connection = null;
-        Statement statement = null;
-        ResultSet resultSet = null;
+        try (Connection connection = dcm.getConnection();
+             Statement statement = connection.createStatement();
+             ResultSet resultSet = statement.executeQuery(find_All_Sql)) {
 
-        try {
-            connection = dcm.getConnection();
-            statement = connection.createStatement();
-
-            resultSet = statement.executeQuery(find_All_Sql);
             while (resultSet.next()) {
                 students.add(new Student(resultSet.getInt("id"), resultSet.getString("name"), resultSet.getInt("age")));
             }
-            return students;
         } catch (Exception e) {
             e.printStackTrace();
-        } finally {
-            //close
-            if (connection != null) {
-                try {
-                    connection.close();
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-            }
-            if (statement != null) {
-                try {
-                    statement.close();
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-            }
-            if (resultSet != null) {
-                try {
-                    resultSet.close();
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-            }
         }
-        return null;
+        return students;
     }
-//3
- public void  create(Student student) throws Exception{
-     Connection connection = null;
-     PreparedStatement statement = null;
-     ResultSet resultSet = null;
-     try{
-         connection = dcm.getConnection();
 
-         statement = connection.prepareStatement(create_Sql);
-         statement.setInt(1,student.getId());
-         statement.setString(2,student.getName());
-         statement.setInt(3,student.getAge());
+    // 3. Create
+    public void create(Student student) throws Exception {
+        try (Connection connection = dcm.getConnection();
+             PreparedStatement statement = connection.prepareStatement(create_Sql)) {
 
-         statement.executeUpdate();
-
-     } catch (Exception e) {
-         e.printStackTrace();
-     }finally {
-         //close
-         if(connection != null){
-             try{
-                 connection.close();
-             } catch (Exception e) {
-                 e.printStackTrace();
-             }
-         }
-         if (statement != null){
-             try{
-                 statement.close();
-             } catch (Exception e) {
-                 e.printStackTrace();
-             }
-         }
-         if (resultSet !=null){
-             try{
-                 resultSet.close();
-             } catch (Exception e) {
-                 e.printStackTrace();
-             }
-         }
-     }
- }
- //4
-    public void update(Student student) throws Exception{
-        Connection connection = null;
-        PreparedStatement statement = null;
-        ResultSet resultSet = null;
-        try{
-            connection = dcm.getConnection();
-            statement = connection.prepareStatement(update_Sql);
-            statement.setString(1,student.getName());
-            statement.setInt(2,student.getAge());
-            statement.setInt(3,student.getId());
+            statement.setInt(1, student.getId());
+            statement.setString(2, student.getName());
+            statement.setInt(3, student.getAge());
 
             statement.executeUpdate();
         } catch (Exception e) {
             e.printStackTrace();
-        }finally {
-            //close
-            if(connection != null){
-                try{
-                    connection.close();
-                } catch (Exception e) {
-                    e.printStackTrace();
+            throw e;
+        }
+    }
+
+    // 4. Update
+    public void update(Student student) throws Exception {
+        try (Connection connection = dcm.getConnection();
+             PreparedStatement statement = connection.prepareStatement(update_Sql)) {
+
+            statement.setString(1, student.getName());
+            statement.setInt(2, student.getAge());
+            statement.setInt(3, student.getId());
+
+            statement.executeUpdate();
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw e;
+        }
+    }
+
+    // Find By Id
+    public List<Student> findById(int id) {
+        List<Student> students = new ArrayList<>();
+        try (Connection connection = dcm.getConnection();
+             PreparedStatement statement = connection.prepareStatement(find_By_Id_Sql)) {
+
+            statement.setInt(1, id);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    students.add(new Student(resultSet.getInt("id"), resultSet.getString("name"), resultSet.getInt("age")));
                 }
             }
-            if (statement != null){
-                try{
-                    statement.close();
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-            }
-            if (resultSet !=null){
-                try{
-                    resultSet.close();
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return students;
+    }
+
+    // Delete
+    public void delete(int id) {
+        try (Connection connection = dcm.getConnection();
+             PreparedStatement statement = connection.prepareStatement(delete_Sql)) {
+
+            statement.setInt(1, id);
+            statement.executeUpdate();
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 }
